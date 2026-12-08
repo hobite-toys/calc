@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kalkulator Biaya Marketplace</title>
+<meta name="description" content="Kalkulator untuk penjual online di Indonesia. Pilih kategori produk, masukkan harga jual dan modal, lalu langsung terlihat potongan biaya admin, komisi, gratis ongkir XTRA, biaya proses pesanan, dan pajak 0,5 persen di Shopee serta Tokopedia dan TikTok Shop. Tarif bisa diubah sendiri. Tampilan ringkas untuk HP, mirip kalkulator margin atau hitung fee marketplace.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" id="tc" content="#f3f6f9">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Biaya Marketplace">
+<link rel="manifest" id="mf">
+<link rel="icon" id="ic" type="image/png">
+<link rel="apple-touch-icon" id="ai">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<style>
+/* ===== Tema ===== */
+:root{--bg:#f3f6f9;--card:#fff;--ink:#12202f;--mute:#5d6b7a;--line:#dde4ec;--field:#eef2f6;--good:#0a7d4b;--bad:#c62828;--focus:#2f7de1;--r:12px;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1620;--card:#172230;--ink:#e8eef5;--mute:#93a1b1;--line:#263446;--field:#0e1620;--good:#4cd08e;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1620;--card:#172230;--ink:#e8eef5;--mute:#93a1b1;--line:#263446;--field:#0e1620;--good:#4cd08e;--bad:#ff8a80;color-scheme:dark}
+
+/* ===== Dasar ===== */
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:560px;margin:0 auto;padding:20px 16px calc(104px + env(safe-area-inset-bottom,0px))}
+[hidden]{display:none!important}
+button,input{touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* ===== Header ===== */
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:4px}
+h1{margin:0;font-size:22px;font-weight:800;line-height:1.25}
+.sub{margin:0 0 14px;font-size:14px;color:var(--mute)}
+.thm{flex:none;width:48px;height:48px;font-size:22px;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r)}
+
+/* ===== Ringkasan melayang ===== */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0;margin-bottom:8px;background:var(--bg)}
+.bx{min-width:0;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px}
+.bx small{display:block;font-size:12px;color:var(--mute)}
+.bx b{font-size:19px;font-weight:800;letter-spacing:-.3px}
+.bx.best{background:var(--field);border-color:var(--c)}
+.bx.best small::after{content:" (terbesar)"}
+.ic{flex:none;width:22px;height:22px;margin-right:6px;vertical-align:-6px}
+
+/* ===== Form ===== */
+.panel,.card{padding:16px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.panel{margin-bottom:16px}
+.lbl{display:block;margin:0 0 6px;font-size:13px;font-weight:600}
+.opt{font-weight:400;color:var(--mute)}
+input[type=text],input[type=number]{width:100%;min-height:50px;padding:12px;font:inherit;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px}
+.mb{margin-bottom:12px}
+.field{position:relative;margin-bottom:12px}
+.field span{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:600;color:var(--mute)}
+.field input{min-height:58px;padding:12px 52px 12px 42px;font-size:20px;font-weight:800}
+.clr{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:48px;height:48px;font-size:26px;line-height:1;color:var(--mute);background:none;border:0}
+.field:not(.has) .clr{display:none}
+.qk{display:flex;gap:8px;margin:-4px 0 14px}
+.qk button{flex:1;min-height:46px;font-size:14px;font-weight:600;background:var(--field);border:1.5px solid var(--line);border-radius:10px}
+.chips{position:relative;display:flex;gap:8px;overflow-x:auto;padding:2px 40px 14px 0;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:46px;padding:10px 16px;font-size:14px;font-weight:600;background:var(--field);border:1.5px solid var(--line);border-radius:99px}
+.chip[aria-pressed="true"]{color:var(--card);background:var(--ink);border-color:var(--ink)}
+.chk{display:flex;align-items:center;gap:12px;min-height:56px;margin:0 0 10px;padding:8px 12px;font-size:14px;background:var(--field);border-radius:var(--r);cursor:pointer}
+.chk:last-child{margin-bottom:0}
+.chk input{flex:none;width:24px;height:24px;margin:0}
+.chk small{display:block;font-size:12px;color:var(--mute)}
+
+/* ===== Kartu hasil ===== */
+.card{margin-bottom:14px;border-top:5px solid var(--c)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.head b{font-size:16px}
+.badge{padding:2px 10px;font-size:12px;font-weight:600;color:#fff;background:var(--c);border-radius:99px}
+.big{margin:6px 0 2px;font-size:32px;font-weight:800;letter-spacing:-.5px}
+.card.empty .big{color:var(--mute)}
+.cap{font-size:13px;color:var(--mute)}
+.rows{margin:12px 0 0;padding:0;list-style:none;font-size:14px}
+.rows li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.rows .tot{font-weight:800}
+.neg{color:var(--bad);white-space:nowrap}
+.profit,.minh,.pas{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding:10px 12px;background:var(--field);border-radius:10px}
+.profit{font-weight:800}
+.profit em{font-style:normal}
+.profit.ok em{color:var(--good)}
+.profit.no em{color:var(--bad)}
+.minh{font-size:14px}
+.minh b{white-space:nowrap}
+.pas{align-items:baseline;padding:12px;font-size:14px}
+.pas b{font-size:28px;font-weight:800;letter-spacing:-.5px}
+details{margin-top:12px}
+summary{padding:8px 0;font-size:13px;font-weight:600;color:var(--mute);cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.grid label{display:block;margin-bottom:4px;font-size:12px;color:var(--mute)}
+.src p{margin:8px 0 12px;font-size:12px;color:var(--mute)}
+.copy,.ghost{width:100%;font-weight:600;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r)}
+.copy{min-height:54px;margin-top:10px}
+.ghost{min-height:46px;font-size:14px}
+
+/* ===== Menu mode (bawah) ===== */
+.tabs{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:12;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:560px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.08)}
+.tabs button{min-height:52px;font-size:15px;font-weight:600;color:var(--mute);background:transparent;border:0;border-radius:var(--r)}
+.tabs button[aria-selected="true"]{color:var(--card);background:var(--ink)}
+body[data-mode="a"] [data-m="b"],body[data-mode="b"] [data-m="a"]{display:none}
+body[data-mode="b"] :is(.big,.cap,[data-o="rows"],[data-o="profit"],[data-o="minh"]){display:none}
+body[data-mode="b"] .bx small::after{content:" (harga pasang)"}
+</style>
+</head>
+<body data-mode="a">
+<main>
+  <header class="top">
+    <h1>Kalkulator Biaya Marketplace</h1>
+    <button type="button" id="theme" class="thm" aria-label="Ganti tema terang atau gelap"></button>
+  </header>
+  <p class="sub" id="sub"></p>
+  <button type="button" class="ghost" id="pasang" style="margin-bottom:8px" hidden>Pasang di layar utama HP</button>
+
+  <div class="bar" aria-live="polite">
+    <div class="bx" id="b-s" style="--c:#ee4d2d"><small>Shopee</small><b>Rp0</b></div>
+    <div class="bx" id="b-t" style="--c:#1f9db0"><small>Tokopedia / TikTok</small><b>Rp0</b></div>
+  </div>
+
+  <section class="panel">
+    <span class="lbl" id="kat-l">Kategori produk</span>
+    <div class="chips" id="chips" role="group" aria-labelledby="kat-l"></div>
+
+    <div data-m="a">
+      <label class="lbl" for="harga">Harga jual (setelah diskon)</label>
+      <div class="field"><span>Rp</span><input id="harga" type="text" inputmode="numeric" enterkeyhint="done" placeholder="0" autocomplete="off"><button type="button" class="clr" data-for="harga" aria-label="Hapus harga jual">&times;</button></div>
+      <div class="qk"><button type="button" data-for="harga" data-add="1000">+1.000</button><button type="button" data-for="harga" data-add="5000">+5.000</button><button type="button" data-for="harga" data-add="10000">+10.000</button></div>
+      <label class="lbl" for="modal">Modal produk <span class="opt">(opsional)</span></label>
+      <div class="field"><span>Rp</span><input id="modal" type="text" inputmode="numeric" enterkeyhint="done" placeholder="0" autocomplete="off"><button type="button" class="clr" data-for="modal" aria-label="Hapus modal">&times;</button></div>
+      <label class="lbl" for="target">Target untung (%) <span class="opt">(opsional)</span></label>
+      <input class="mb" id="target" type="number" min="0" max="90" step="1" inputmode="decimal" enterkeyhint="done" placeholder="0">
+    </div>
+
+    <div data-m="b">
+      <label class="lbl" for="mau">Uang bersih yang ingin diterima</label>
+      <div class="field"><span>Rp</span><input id="mau" type="text" inputmode="numeric" enterkeyhint="done" placeholder="0" autocomplete="off"><button type="button" class="clr" data-for="mau" aria-label="Hapus isian">&times;</button></div>
+      <div class="qk"><button type="button" data-for="mau" data-add="1000">+1.000</button><button type="button" data-for="mau" data-add="5000">+5.000</button><button type="button" data-for="mau" data-add="10000">+10.000</button></div>
+    </div>
+
+    <label class="chk"><input id="xtra" type="checkbox"><span>Ikut Gratis Ongkir XTRA<small>Khusus Shopee</small></span></label>
+    <label class="chk"><input id="pajak" type="checkbox" checked><span>Kena pajak PPh 22 0,5%<small>0,5% dari harga jual</small></span></label>
+  </section>
+
+  <div id="cards"></div>
+  <button class="copy" id="copy" type="button" disabled>Salin hasil hitungan</button>
+  <details class="src">
+    <summary>Sumber dan catatan tarif</summary>
+    <p>Tarif per Okt-Des 2026. Komisi platform Tokopedia/TikTok 9% masih perkiraan. Cocokkan dengan Seller Centre.</p>
+    <p>Pasang di layar utama: Android lewat tombol Pasang atau menu browser, iPhone lewat Bagikan lalu Tambah ke Layar Utama.</p>
+    <button type="button" class="ghost" id="reset">Kembalikan tarif awal kategori</button>
+  </details>
+</main>
+
+<div class="tabs" role="tablist" aria-label="Mode hitung">
+  <button type="button" role="tab" data-t="a" aria-selected="true">Hitung potongan</button>
+  <button type="button" role="tab" data-t="b" aria-selected="false">Cari harga pasang</button>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ===== Data tarif ===== */
+// kategori: [nama, admin Shopee %, ongkir XTRA Shopee %, komisi dinamis Tokopedia/TikTok %]
+var CAT={
+  hobi:['Mainan, Hobi & Koleksi',9.5,11,8],
+  pakaian:['Pakaian',10,10.5,8],
+  sepatutas:['Sepatu & Tas',9,11,8],
+  rumah:['Perlengkapan Rumah',10,11,8],
+  makanan:['Makanan & Minuman',10,9.5,6.5],
+  kesehatan:['Kesehatan',10,11,6.5],
+  olahraga:['Olahraga & Outdoor',10,11,6.5],
+  hp:['HP & Aksesoris',5.25,8.5,3],
+  lain:['Lainnya (isi manual)',10,11,8]
+};
+var P={
+  s:{n:'Shopee',c:'#ee4d2d',L:['Biaya admin','Gratis Ongkir XTRA']},
+  t:{n:'Tokopedia / TikTok Shop',c:'#1f9db0',L:['Komisi platform','Komisi dinamis']}
+};
+var KEYS=['s','t'],CAP=60000,PPH=0.005;
+var FIELDS=[['adm',0],['ong',1],['lain','Afiliasi / lainnya (%)'],['tetap','Proses pesanan (Rp)'],['log','Logistik (Rp)']];
+var SUB={a:'Pilih kategori, isi harga jual, potongan langsung terhitung.',b:'Isi uang yang mau diterima, harga pasang langsung terhitung.'};
+
+function mk(k){var c=CAT[k];return{s:{adm:c[1],ong:c[2],lain:0,tetap:1250,log:0},t:{adm:9,ong:c[3],lain:0,tetap:1250,log:0}}}
+function preset(k){var c=CAT[k];R.s.adm=c[1];R.s.ong=c[2];R.t.ong=c[3];R.t.adm=9}
+
+/* ===== Penyimpanan ===== */
+var catKey='hobi',R=mk(catKey),sv=null;
+try{sv=JSON.parse(localStorage.getItem('kbm2')||'null')}catch(e){}
+if(sv&&sv.R&&sv.R.s&&sv.R.t&&CAT[sv.cat]){R=sv.R;catKey=sv.cat}else{sv=null}
+function save(){try{localStorage.setItem('kbm2',JSON.stringify({R:R,cat:catKey,x:X.checked,p:T.checked}))}catch(e){}}
+
+/* ===== Elemen & helper ===== */
+var $=function(i){return document.getElementById(i)};
+var H=$('harga'),M=$('modal'),W=$('mau'),G=$('target'),X=$('xtra'),T=$('pajak'),box=$('cards'),chips=$('chips'),CP=$('copy');
+if(sv){X.checked=!!sv.x;T.checked=sv.p!==false}
+var rp=function(n){return(n<0?'-':'')+'Rp'+Math.abs(Math.round(n)).toLocaleString('id-ID')};
+var pc=function(n){return String(n).replace('.',',')};
+var num=function(el){return parseInt((el.value||'').replace(/\D/g,'').slice(0,12),10)||0};
+var mode=function(){return document.body.dataset.mode};
+var q=function(k,o){return document.querySelector('#c-'+k+' [data-o="'+o+'"]')};
+
+var bag='<path d="M7 9h10l-.8 8.2a1 1 0 0 1-1 .8H8.8a1 1 0 0 1-.8-.8z" fill="#fff"/><path d="M9.5 9V8a2.5 2.5 0 0 1 5 0v1" fill="none" stroke="#fff" stroke-width="1.4"/>';
+function icon(rx,c,l){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="'+rx+'" fill="'+c+'"/>'+bag+'<text x="12" y="16.3" text-anchor="middle" font-size="7.5" font-weight="800" fill="'+c+'" font-family="sans-serif">'+l+'</text></svg>'}
+var IC={s:icon(6,'#ee4d2d','S'),t:icon(12,'#03ac0e','T')};
+
+/* ===== Bangun tampilan ===== */
+Object.keys(CAT).forEach(function(k){
+  var b=document.createElement('button');
+  b.type='button';b.className='chip';b.textContent=CAT[k][0];b.dataset.k=k;
+  chips.appendChild(b);
+});
+function markChips(){chips.querySelectorAll('.chip').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.k===catKey))})}
+
+KEYS.forEach(function(k){
+  var p=P[k],d=document.createElement('section');
+  d.className='card empty';d.id='c-'+k;d.style.setProperty('--c',p.c);
+  var ins=FIELDS.map(function(f){
+    var lb=typeof f[1]==='number'?p.L[f[1]]+' (%)':f[1];
+    return '<div><label for="'+k+f[0]+'">'+lb+'</label><input id="'+k+f[0]+'" type="number" min="0" step="any" inputmode="decimal" data-k="'+k+'" data-f="'+f[0]+'"></div>';
+  }).join('');
+  d.innerHTML='<div class="head"><b>'+IC[k]+p.n+'</b><span class="badge" hidden>Terbesar</span></div>'+
+    '<div class="big" data-o="terima">Rp0</div><div class="cap" data-o="cap"></div>'+
+    '<ul class="rows" data-o="rows"></ul><div class="profit" data-o="profit" hidden></div>'+
+    '<div class="pas" data-o="pasang" hidden></div><div class="minh" data-o="minh" hidden></div>'+
+    '<details><summary>Atur tarif '+p.n+'</summary><div class="grid">'+ins+'</div></details>';
+  box.appendChild(d);
+  $('b-'+k).querySelector('small').insertAdjacentHTML('afterbegin',IC[k]);
+});
+function fill(){KEYS.forEach(function(k){for(var f in R[k]){var e=$(k+f);if(e)e.value=R[k][f]}})}
+
+/* ===== Hitungan ===== */
+// harga jual terendah agar modal m kembali (plus target untung tg %)
+function minP(k,m,tg){
+  var r=R[k],on=k==='t'||X.checked,fx=r.tetap+r.log;
+  var base=(r.adm+r.lain)/100+(T.checked?PPH:0),d=1-base-(on?r.ong/100:0)-tg/100;
+  if(d<=0)return null;
+  var h=(m+fx)/d;
+  if(on&&h*r.ong/100>CAP){d=1-base-tg/100;if(d<=0)return null;h=(m+fx+CAP)/d}
+  return Math.ceil(h/100)*100;
+}
+var last='';
+function calc(){
+  var B=mode()==='b',h=num(H),m=num(M),mau=num(W),tg=parseFloat(G.value)||0,res={},best=-1,bk=null;
+  KEYS.forEach(function(k){
+    var r=R[k],on=k==='t'||X.checked;
+    var a=h*r.adm/100,o=on?Math.min(h*r.ong/100,CAP):0,l=h*r.lain/100,t=h?r.tetap:0,g=h?r.log:0,x=T.checked?h*PPH:0,tot=a+o+l+t+g+x;
+    res[k]={a:a,o:o,l:l,t:t,g:g,x:x,tot:tot,terima:h-tot};
+    if(h&&res[k].terima>best){best=res[k].terima;bk=k}
+  });
+  var txt=B?'Mau terima '+rp(mau):'Harga jual '+rp(h);
+  KEYS.forEach(function(k){
+    var p=P[k],r=R[k],z=res[k],c=$('c-'+k);
+    var row=function(n,v){return v>0?'<li><span>'+n+'</span><span class="neg">-'+rp(v)+'</span></li>':''};
+    c.classList.toggle('empty',!h);
+    q(k,'terima').textContent=rp(z.terima);
+    q(k,'cap').textContent=h?'Uang yang Anda terima':'Isi harga jual untuk melihat hasil';
+    var capTxt=z.o>=CAP?' (maks Rp'+CAP.toLocaleString('id-ID')+')':'';
+    q(k,'rows').innerHTML=h?row(p.L[0]+' ('+pc(r.adm)+'%)',z.a)+row(p.L[1]+' ('+pc(r.ong)+'%)'+capTxt,z.o)+
+      row('Afiliasi / lainnya ('+pc(r.lain)+'%)',z.l)+row('Proses pesanan',z.t)+row('Logistik',z.g)+row('Pajak PPh 22 (0,5%)',z.x)+
+      '<li class="tot"><span>Total potongan ('+pc((z.tot/h*100).toFixed(1))+'%)</span><span>'+rp(z.tot)+'</span></li>':'';
+    var pr=q(k,'profit'),u=z.terima-m;
+    if(h&&m){pr.hidden=false;pr.className='profit '+(u>=0?'ok':'no');pr.innerHTML='<span>Untung bersih</span><em>'+rp(u)+' ('+pc((u/h*100).toFixed(1))+'%)</em>'}else pr.hidden=true;
+    c.querySelector('.badge').hidden=!(h&&k===bk)||B;
+    var mh=q(k,'minh');
+    if(m){var v=minP(k,m,tg);mh.hidden=false;mh.innerHTML='<span>'+(tg>0?'Harga jual agar untung '+pc(tg)+'%':'Harga jual balik modal')+'</span><b>'+(v===null?'tidak mungkin':rp(v))+'</b>'}else mh.hidden=true;
+    var ps=q(k,'pasang'),pv=null;ps.hidden=!B;
+    if(B){pv=mau?minP(k,mau,0):0;ps.innerHTML='<span>Pasang di '+p.n+'</span><b>'+(!mau?'-':pv===null?'tidak mungkin':rp(pv))+'</b>'}
+    var bx=$('b-'+k);
+    bx.querySelector('b').textContent=B?(mau&&pv?rp(pv):'-'):rp(z.terima);
+    bx.classList.toggle('best',!B&&!!h&&k===bk);
+    txt+='\n'+p.n+': '+(B?'pasang '+(!mau?'-':pv===null?'tidak mungkin':rp(pv)):'terima '+rp(z.terima)+' (potongan '+rp(z.tot)+')'+(h&&m?', untung '+rp(u):''));
+  });
+  last=txt;
+  CP.disabled=B?!mau:!h;
+}
+
+/* ===== Input uang: format ribuan tanpa melompatkan kursor ===== */
+function setVal(el,v){el.value=v?v.toLocaleString('id-ID'):'';el.parentNode.classList.toggle('has',v>0)}
+function onMoney(el){
+  var before=el.value.slice(0,el.selectionStart).replace(/\D/g,'').length,i=0,n=0;
+  setVal(el,num(el));
+  while(i<el.value.length&&n<before){if(/\d/.test(el.value[i]))n++;i++}
+  try{el.setSelectionRange(i,i)}catch(e){}
+  calc();
+}
+[H,M,W].forEach(function(el){el.addEventListener('input',function(){onMoney(el)})});
+G.addEventListener('input',calc);
+[X,T].forEach(function(el){el.addEventListener('change',function(){save();calc()})});
+
+document.addEventListener('click',function(e){
+  var c=e.target.closest('.clr'),a=e.target.closest('[data-add]');
+  if(c){var el=$(c.dataset.for);setVal(el,0);calc();el.focus()}
+  if(a){var e2=$(a.dataset.for);setVal(e2,num(e2)+parseInt(a.dataset.add,10));calc()}
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&e.target.matches('input[type=text],input[type=number]'))e.target.blur();
+});
+
+/* ===== Kategori & tarif ===== */
+chips.addEventListener('click',function(e){
+  var b=e.target.closest('.chip');if(!b)return;
+  catKey=b.dataset.k;preset(catKey);fill();markChips();save();calc();
+});
+box.addEventListener('input',function(e){
+  var t=e.target;if(!t.dataset.k)return;
+  var v=parseFloat(t.value);R[t.dataset.k][t.dataset.f]=isNaN(v)||v<0?0:v;
+  save();calc();
+});
+box.addEventListener('focusin',function(e){if(e.target.dataset.k)e.target.select()});
+$('reset').addEventListener('click',function(){R=mk(catKey);fill();save();calc()});
+
+/* ===== Salin hasil ===== */
+function salin(t){
+  if(navigator.clipboard&&window.isSecureContext){
+    return navigator.clipboard.writeText(t).then(function(){return true},function(){return old(t)});
+  }
+  return Promise.resolve(old(t));
+}
+function old(t){
+  var ok=false,a=document.createElement('textarea');
+  try{a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy')}catch(e){}
+  if(a.parentNode)a.parentNode.removeChild(a);
+  return ok;
+}
+CP.addEventListener('click',function(){
+  salin(last).then(function(ok){
+    CP.textContent=ok?'Tersalin':'Gagal menyalin, salin manual dari layar';
+    setTimeout(function(){CP.textContent='Salin hasil hitungan'},2000);
+  });
+});
+
+/* ===== Tema ===== */
+var th=$('theme');
+function applyTheme(t){document.documentElement.dataset.theme=t;th.textContent=t==='dark'?'\u2600':'\u263E';th.setAttribute('aria-pressed',String(t==='dark'));$('tc').content=t==='dark'?'#0e1620':'#f3f6f9'}
+var svd=null;try{svd=localStorage.getItem('kbm-theme')}catch(e){}
+applyTheme(svd||((window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'));
+th.addEventListener('click',function(){
+  var n=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  applyTheme(n);try{localStorage.setItem('kbm-theme',n)}catch(e){}
+});
+
+/* ===== Mode hitung ===== */
+var tabs=document.querySelectorAll('.tabs button');
+tabs.forEach(function(b){b.addEventListener('click',function(){
+  document.body.dataset.mode=b.dataset.t;$('sub').textContent=SUB[b.dataset.t];
+  tabs.forEach(function(x){x.setAttribute('aria-selected',String(x===b))});
+  calc();
+})});
+
+/* ===== PWA: manifest dan ikon tertanam di file ini ===== */
+function mkIcon(s){
+  var c=document.createElement('canvas'),x=c.getContext('2d');
+  c.width=c.height=s;
+  x.fillStyle='#12202f';x.fillRect(0,0,s,s);
+  x.fillStyle='#fff';x.font='800 '+Math.round(s*.34)+'px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('Rp',s/2,s*.46);
+  [['#ee4d2d',.42],['#1f9db0',.58]].forEach(function(d){x.fillStyle=d[0];x.beginPath();x.arc(s*d[1],s*.68,s*.05,0,7);x.fill()});
+  return c.toDataURL('image/png');
+}
+var i192=mkIcon(192);
+$('ic').href=i192;$('ai').href=mkIcon(180);
+if(/^https?:$/.test(location.protocol)){
+  var u=location.href.split('#')[0].split('?')[0];
+  var mf={name:'Kalkulator Biaya Marketplace',short_name:'Biaya Marketplace',description:'Hitung potongan Shopee dan Tokopedia/TikTok Shop',lang:'id',start_url:u,scope:u.replace(/[^\/]*$/,''),display:'standalone',background_color:'#f3f6f9',theme_color:'#f3f6f9',icons:[{src:i192,sizes:'192x192',type:'image/png',purpose:'any maskable'},{src:mkIcon(512),sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+  $('mf').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));
+}
+var ip=null,pb=$('pasang');
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ip=e;pb.hidden=false});
+pb.addEventListener('click',function(){if(ip){ip.prompt();ip.userChoice.then(function(){ip=null;pb.hidden=true})}});
+window.addEventListener('appinstalled',function(){ip=null;pb.hidden=true});
+
+/* ===== Mulai ===== */
+$('sub').textContent=SUB.a;
+fill();markChips();calc();
+var on=chips.querySelector('[aria-pressed="true"]');if(on)chips.scrollLeft=Math.max(0,on.offsetLeft-16);
+})();
+</script>
+</body>
+</html>
